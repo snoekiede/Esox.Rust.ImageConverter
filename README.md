@@ -70,18 +70,46 @@ If you want to use `EsoxConvert` from the command line anywhere on Windows, inst
 .\build_installer.ps1
 ```
 
+Build a machine-wide installer (requires elevation when installing):
+
+```powershell
+.\build_installer.ps1 -Scope machine
+```
+
+Build and verify install in one step (user scope):
+
+```powershell
+.\install_and_verify.ps1 -Scope user
+```
+
+Build and verify install in one step (machine scope, run elevated):
+
+```powershell
+.\install_and_verify.ps1 -Scope machine
+```
+
 This script:
 
 1. Builds `target\release\EsoxConvert.exe` if needed
 2. Finds `ISCC.exe`
 3. Compiles `installer\EsoxConvert.iss`
-4. Writes the installer to `target\installer\EsoxConvert-Setup.exe`
+4. Writes the installer to `target\installer\EsoxConvert-Setup.exe` (user)
+
+Machine scope output:
+
+- `target\installer\EsoxConvert-Setup-Machine.exe`
 
 ### Install behavior
 
 - Installs to `%LOCALAPPDATA%\Programs\EsoxConvert`
 - Optionally appends that folder to your user `PATH`
 - Creates a Start Menu shortcut
+
+Machine-wide installer behavior:
+
+- Installs to `%ProgramFiles%\EsoxConvert`
+- Optionally appends that folder to the system `PATH`
+- Requires administrator privileges during install
 
 ### After installation
 
@@ -97,5 +125,7 @@ If you chose to add it to `PATH`, the command should work from any folder.
 
 - `src/main.rs` - CLI parsing, image loading, format handling, and conversion logic
 - `installer/EsoxConvert.iss` - Inno Setup script
+- `installer/EsoxConvert.machine.iss` - Inno Setup machine-wide script
 - `build_installer.ps1` - Helper script to build the Windows installer
+- `install_and_verify.ps1` - Helper script to silently install and validate PATH setup
 

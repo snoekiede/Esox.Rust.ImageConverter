@@ -1,12 +1,23 @@
 param(
-    [string]$ProjectRoot = $PSScriptRoot
+    [string]$ProjectRoot = $PSScriptRoot,
+    [ValidateSet('user', 'machine')]
+    [string]$Scope = 'user'
 )
 
 $ErrorActionPreference = 'Stop'
 
 $releaseExe = Join-Path $ProjectRoot 'target\release\EsoxConvert.exe'
-$installerScript = Join-Path $ProjectRoot 'installer\EsoxConvert.iss'
+$installerScript = if ($Scope -eq 'machine') {
+    Join-Path $ProjectRoot 'installer\EsoxConvert.machine.iss'
+}
+else {
+    Join-Path $ProjectRoot 'installer\EsoxConvert.iss'
+}
 $installerOutDir = Join-Path $ProjectRoot 'target\installer'
+
+if (-not (Test-Path $installerScript)) {
+    throw "Installer script not found: $installerScript"
+}
 
 if (-not (Test-Path $releaseExe)) {
     Write-Host 'Building release binary first...'
@@ -35,5 +46,5 @@ if ($LASTEXITCODE -ne 0) {
     throw "Installer build failed with exit code $LASTEXITCODE."
 }
 
-Write-Host "Installer written to $installerOutDir"
+Write-Host "[$Scope] installer written to $installerOutDir"
 
